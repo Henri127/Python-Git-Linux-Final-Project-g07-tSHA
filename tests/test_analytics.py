@@ -1,4 +1,5 @@
 import pytest
+
 from analytics import (
     align_series,
     calculate_base_100,
