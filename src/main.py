@@ -7,13 +7,12 @@ from analytics import (
     calculate_period_return,
     calculate_relative_performance,
 )
-from providers.bloomberg_provider import fetch_bloomberg_prices
+from providers.yahoo_provider import fetch_yahoo_prices
 
 DATA_DIR = Path("data/sample")
 
 LOOKBACK_LABEL = "1 month"
 INTERVAL_LABEL = "Daily"
-BLOOMBERG_MODE = "APPROVED_SAMPLE"
 
 
 def load_instruments():
@@ -26,14 +25,8 @@ def build_market_snapshot():
     instrument = instruments["instrument"]
     benchmark = instruments["benchmark"]
 
-    instrument_prices = fetch_bloomberg_prices(
-        instrument["ticker"],
-        BLOOMBERG_MODE,
-    )
-    benchmark_prices = fetch_bloomberg_prices(
-        benchmark["ticker"],
-        BLOOMBERG_MODE,
-    )
+    instrument_prices = fetch_yahoo_prices(instrument["yahoo_symbol"],instrument["ticker"])
+    benchmark_prices = fetch_yahoo_prices(benchmark["yahoo_symbol"],benchmark["ticker"])
 
     aligned_instrument, aligned_benchmark = align_series(
         instrument_prices,
@@ -47,11 +40,8 @@ def build_market_snapshot():
         benchmark_return,
     )
 
-    provider_label = (
-        "Bloomberg - LIVE" if BLOOMBERG_MODE == "LIVE" else "Bloomberg stage - APPROVED_SAMPLE"
-    )
     return {
-        "provider": provider_label,
+        "provider": "Yahoo Finance",
         "lookback": LOOKBACK_LABEL,
         "interval": INTERVAL_LABEL,
         "instrument": {
@@ -80,9 +70,6 @@ def print_market_snapshot(snapshot):
     print()
     print("Provider")
     print(snapshot["provider"])
-    print()
-    print("Access mode")
-    print(BLOOMBERG_MODE)
     print()
     print("Market configuration")
     print(f"Instrument : {instrument['ticker']} - {instrument['name']}")
