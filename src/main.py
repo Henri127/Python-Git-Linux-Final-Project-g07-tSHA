@@ -25,8 +25,8 @@ def build_market_snapshot():
     instrument = instruments["instrument"]
     benchmark = instruments["benchmark"]
 
-    instrument_prices = fetch_yahoo_prices(instrument["yahoo_symbol"],instrument["ticker"])
-    benchmark_prices = fetch_yahoo_prices(benchmark["yahoo_symbol"],benchmark["ticker"])
+    instrument_prices = fetch_yahoo_prices(instrument["yahoo_symbol"], instrument["ticker"])
+    benchmark_prices = fetch_yahoo_prices(benchmark["yahoo_symbol"], benchmark["ticker"])
 
     aligned_instrument, aligned_benchmark = align_series(
         instrument_prices,
