@@ -1,4 +1,12 @@
+import pandas as pd  
 import yfinance as yf
+
+# dictionnaire qui fait correspondre les isntruments avec leur ticker. 
+YAHOO_SYMBOLS = {
+    "CAC40": "^FCHI",
+    "LVMH": "MC.PA",
+    "TOTAL": "TTE.PA",
+}
 
 
 def fetch_yahoo_prices(
@@ -7,28 +15,29 @@ def fetch_yahoo_prices(
     period="1mo",
     interval="1d",
 ):
-    history = yf.Ticker(symbol).history(
-        period=period,
-        interval=interval,
-        auto_adjust=False,
-    )
+  history = yf.Ticker(symbol).history(
+      period=period,
+      interval=interval,
+      auto_adjust=False,
+  )
 
-    if history.empty:
-        raise ValueError(f"No Yahoo Finance data returned for {symbol}")
+  if history.empty:
+    raise ValueError(f"No Yahoo Finance data returned for {symbol}")
 
-    rows = []
+  rows = []
 
-    for timestamp, row in history.iterrows():
-        rows.append(
-            {
-                "date": timestamp.strftime("%Y-%m-%d"),
-                "ticker": canonical_ticker,
-                "open": float(row["Open"]),
-                "high": float(row["High"]),
-                "low": float(row["Low"]),
-                "close": float(row["Close"]),
-                "volume": int(row["Volume"]),
-            }
-        )
+  for timestamp, row in history.iterrows():
+    raw_volume = row["Volume"]
+    volume = int(raw_volume) if pd.notna(raw_volume) else 0
 
-    return rows
+    rows.append({
+        "date": timestamp.strftime("%Y-%m-%d"),
+        "ticker": canonical_ticker,
+        "open": float(row["Open"]),
+        "high": float(row["High"]),
+        "low": float(row["Low"]),
+        "close": float(row["Close"]),
+        "volume": volume,  
+    })
+
+  return rows
