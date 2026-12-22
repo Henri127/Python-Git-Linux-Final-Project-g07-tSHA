@@ -1,4 +1,4 @@
-import pandas as pd  
+import pandas as pd
 import yfinance as yf
 
 # dictionnaire qui fait correspondre les isntruments avec leur ticker. 
