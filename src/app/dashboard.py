@@ -42,17 +42,13 @@ def load_rows(tickers):
     rows, errors = {}, {}
     for ticker in tickers:
         try:
-            prices = fetch_yahoo_prices(
-                YAHOO_SYMBOLS.get(ticker, ticker), ticker, period="1y"
-            )
+            prices = fetch_yahoo_prices(YAHOO_SYMBOLS.get(ticker, ticker), ticker, period="1y")
         except ValueError as exc:
             errors[ticker] = str(exc)
         else:
             # On retire les jours sans cours valide (NaN, zéro ou négatif).
             rows[ticker] = [
-                r
-                for r in prices
-                if math.isfinite(float(r["close"])) and float(r["close"]) > 0
+                r for r in prices if math.isfinite(float(r["close"])) and float(r["close"]) > 0
             ]
     return rows, errors
 
