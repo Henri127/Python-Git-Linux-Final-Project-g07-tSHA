@@ -1,5 +1,3 @@
-"""Dashboard MarketPulse : uniquement les fonctions de analytics.py (aucune fonction ajoutée)."""
-
 import json
 import math
 from pathlib import Path
@@ -133,20 +131,6 @@ def build_content():
                 "Performance relative (base 100)",
                 "Base 100",
                 [(t, [r["date"] for r in base[t]], [r["value"] for r in base[t]]) for t in tickers],
-            )
-        ),
-        dcc.Graph(
-            figure=figure(
-                "Cours",
-                "Cours (EUR)",
-                [
-                    (
-                        t,
-                        [r["date"] for r in series[t]],
-                        [float(r["close"]) for r in series[t]],
-                    )
-                    for t in tickers
-                ],
             )
         ),
         dcc.Graph(
