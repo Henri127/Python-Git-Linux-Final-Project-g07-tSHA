@@ -72,14 +72,14 @@ def test_calculate_sharpe_insufficient_data():
     assert calculate_sharpe([{"date": "2026-01-02", "return": 0.01}]) is None
 
 
-# --- Tests calculate_covariance / correlation ---
-def test_calculate_covariance(sample_daily_returns, sample_benchmark_daily_returns):
+# --- Tests calculate_correlation ---
+def test_calculate_correlation(sample_daily_returns, sample_benchmark_daily_returns):
     corr = calculate_correlation(sample_daily_returns, sample_benchmark_daily_returns)
     assert corr is not None
     assert -1.0 <= corr <= 1.0
 
 
-def test_calculate_covariance_length_mismatch(sample_daily_returns):
+def test_calculate_correlation_length_mismatch(sample_daily_returns):
     short_bench = [{"date": "2026-01-02", "return": 0.01}]
     assert calculate_correlation(sample_daily_returns, short_bench) is None
 
@@ -103,11 +103,6 @@ def test_calculate_beta_zero_variance(sample_daily_returns):
 
 # --- Tests calculate_win_rate ---
 def test_calculate_win_rate(sample_daily_returns, sample_benchmark_daily_returns):
-    # J1: 0.01 > 0.005 (Gagné)
-    # J2: -0.02 < -0.01 (Perdu)
-    # J3: 0.03 > 0.015 (Gagné)
-    # J4: -0.01 < 0.00 (Perdu)
-    # Win rate = 2/4 = 50.0%
     win_rate = calculate_win_rate(sample_daily_returns, sample_benchmark_daily_returns)
     assert win_rate == 50.0
 
@@ -167,7 +162,6 @@ def test_calculate_base_100():
 
 
 def test_calculate_base_100_empty():
-    """Vérifie le comportement avec une liste vide."""
     assert calculate_base_100([]) == []
 
 
