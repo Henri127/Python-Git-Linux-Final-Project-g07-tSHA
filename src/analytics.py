@@ -89,22 +89,6 @@ def calculate_daily_returns(prices):
     return returns
 
 
-def calculate_best_worst_daily_return(returns):
-    if not returns:
-        return None, None
-
-    best_return = returns[0]["return"]
-    worst_return = returns[0]["return"]
-
-    for row in returns:
-        if row["return"] > best_return:
-            best_return = row
-        if row["return"] < worst_return:
-            worst_return = row
-
-    return best_return, worst_return
-
-
 def calculate_max_drawdown(prices):
     if not prices:
         return 0.0
@@ -160,10 +144,10 @@ def calculate_sharpe(daily_returns, risk_free_rate=0.02):
 
     sharpe = (average_excess_return / daily_volatility) * np.sqrt(252)
 
-    return sharpe * 100
+    return sharpe
 
 
-def calculate_covariance(returns_1, returns_2):
+def calculate_correlation(returns_1, returns_2):
     if len(returns_1) != len(returns_2) or len(returns_1) < 2:
         return None
     return_1 = [row["return"] for row in returns_1]
