@@ -12,7 +12,7 @@ YAHOO_SYMBOLS = {
 def fetch_yahoo_prices(
     symbol,
     canonical_ticker,
-    period="1mo",
+    period="1y",
     interval="1d",
 ):
     history = yf.Ticker(symbol).history(
