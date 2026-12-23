@@ -1,4 +1,12 @@
+import pandas as pd
 import yfinance as yf
+
+# dictionnaire qui fait correspondre les isntruments avec leur ticker.
+YAHOO_SYMBOLS = {
+    "CAC40": "^FCHI",
+    "LVMH": "MC.PA",
+    "TOTAL": "TTE.PA",
+}
 
 
 def fetch_yahoo_prices(
@@ -19,6 +27,9 @@ def fetch_yahoo_prices(
     rows = []
 
     for timestamp, row in history.iterrows():
+        raw_volume = row["Volume"]
+        volume = int(raw_volume) if pd.notna(raw_volume) else 0
+
         rows.append(
             {
                 "date": timestamp.strftime("%Y-%m-%d"),
@@ -27,7 +38,7 @@ def fetch_yahoo_prices(
                 "high": float(row["High"]),
                 "low": float(row["Low"]),
                 "close": float(row["Close"]),
-                "volume": int(row["Volume"]),
+                "volume": volume,
             }
         )
 

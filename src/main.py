@@ -7,7 +7,7 @@ from analytics import (
     calculate_period_return,
     calculate_relative_performance,
 )
-from providers.yahoo_provider import fetch_yahoo_prices
+from providers.yahoo_provider import YAHOO_SYMBOLS, fetch_yahoo_prices
 
 DATA_DIR = Path("data/sample")
 
@@ -21,50 +21,52 @@ def load_instruments():
 
 
 def build_market_snapshot():
-    instruments = load_instruments()
-    instrument = instruments["instrument"]
-    benchmark = instruments["benchmark"]
+    config = load_instruments()
+    benchmark_cfg = config["benchmark"]
+    instruments_cfg = config.get("instruments", [config.get("instrument")])
 
-    instrument_prices = fetch_yahoo_prices(instrument["yahoo_symbol"], instrument["ticker"])
-    benchmark_prices = fetch_yahoo_prices(benchmark["yahoo_symbol"], benchmark["ticker"])
+    bench_symbol = YAHOO_SYMBOLS.get(benchmark_cfg["ticker"], benchmark_cfg["ticker"])
+    raw_benchmark_prices = fetch_yahoo_prices(bench_symbol, benchmark_cfg["ticker"])
 
-    aligned_instrument, aligned_benchmark = align_series(
-        instrument_prices,
-        benchmark_prices,
-    )
+    results = []
 
-    instrument_return = calculate_period_return(aligned_instrument)
-    benchmark_return = calculate_period_return(aligned_benchmark)
-    relative_performance = calculate_relative_performance(
-        instrument_return,
-        benchmark_return,
-    )
+    for inst_cfg in instruments_cfg:
+        inst_symbol = YAHOO_SYMBOLS.get(inst_cfg["ticker"], inst_cfg["ticker"])
+        raw_inst_prices = fetch_yahoo_prices(inst_symbol, inst_cfg["ticker"])
+
+        aligned_inst, aligned_bench = align_series(raw_inst_prices, raw_benchmark_prices)
+
+        inst_return = calculate_period_return(aligned_inst)
+        bench_return = calculate_period_return(aligned_bench)
+        rel_perf = calculate_relative_performance(inst_return, bench_return)
+
+        results.append(
+            {
+                "ticker": inst_cfg["ticker"],
+                "name": inst_cfg["name"],
+                "return": inst_return,
+                "relative_performance": rel_perf,
+                "base_100": calculate_base_100(aligned_inst),
+            }
+        )
+
+    bench_return_global = calculate_period_return(aligned_bench)
 
     return {
         "provider": "Yahoo Finance",
         "lookback": LOOKBACK_LABEL,
         "interval": INTERVAL_LABEL,
-        "instrument": {
-            "ticker": instrument["ticker"],
-            "name": instrument["name"],
-        },
         "benchmark": {
-            "ticker": benchmark["ticker"],
-            "name": benchmark["name"],
+            "ticker": benchmark_cfg["ticker"],
+            "name": benchmark_cfg["name"],
+            "return": bench_return_global,
         },
-        "instrument_return": instrument_return,
-        "benchmark_return": benchmark_return,
-        "relative_performance": relative_performance,
-        "instrument_base_100": calculate_base_100(aligned_instrument),
-        "benchmark_base_100": calculate_base_100(aligned_benchmark),
+        "instruments": results,
     }
 
 
 def print_market_snapshot(snapshot):
-    instrument = snapshot["instrument"]
     benchmark = snapshot["benchmark"]
-    instrument_base_100 = snapshot["instrument_base_100"]
-    benchmark_base_100 = snapshot["benchmark_base_100"]
 
     print("=== MarketPulse ===")
     print()
@@ -72,31 +74,33 @@ def print_market_snapshot(snapshot):
     print(snapshot["provider"])
     print()
     print("Market configuration")
-    print(f"Instrument : {instrument['ticker']} - {instrument['name']}")
     print(f"Benchmark  : {benchmark['ticker']} - {benchmark['name']}")
     print(f"Period     : {snapshot['lookback']}")
     print(f"Interval   : {snapshot['interval']}")
-    print(f"Common observations : {len(instrument_base_100)}")
-    print(f"From {instrument_base_100[0]['date']} to {instrument_base_100[-1]['date']}")
     print()
-    print(f"Instrument return : {snapshot['instrument_return']:.2f}%")
-    print(f"Benchmark return  : {snapshot['benchmark_return']:.2f}%")
+    print(f"Benchmark return ({benchmark['ticker']}) : {benchmark['return']:.2f}%")
     print()
-    print("Relative performance")
-    print(
-        f"{instrument['ticker']} vs {benchmark['ticker']} : "
-        f"{snapshot['relative_performance']:+.2f} percentage points"
-    )
-    print()
-    print("Base 100")
-    print(
-        f"{instrument['ticker']:<5} : "
-        f"{instrument_base_100[0]['value']:.2f} -> {instrument_base_100[-1]['value']:.2f}"
-    )
-    print(
-        f"{benchmark['ticker']:<5} : "
-        f"{benchmark_base_100[0]['value']:.2f} -> {benchmark_base_100[-1]['value']:.2f}"
-    )
+    print("=" * 50)
+    print("PERFORMANCES DES INSTRUMENTS")
+    print("=" * 50)
+
+    for inst in snapshot["instruments"]:
+        base_100 = inst["base_100"]
+        print(f"\n {inst['ticker']} - {inst['name']}")
+        print(f"   • Common observations : {len(base_100)}")
+        # FIX : Ajout de [0] pour cibler le 1er élément de la liste
+        print(f"   • Dates               : {base_100[0]['date']} -> {base_100[-1]['date']}")
+        print(f"   • Return              : {inst['return']:.2f}%")
+        print(
+            f"   • Relative vs {benchmark['ticker']} :"
+            f" {inst['relative_performance']:+.2f} percentage points"
+        )
+        # FIX : Ajout de [0] pour cibler la 1re valeur de la liste
+        print(
+            f"   • Base 100            : {base_100[0]['value']:.2f} -> {base_100[-1]['value']:.2f}"
+        )
+
+    print("\n" + "=" * 50)
 
 
 def main():
