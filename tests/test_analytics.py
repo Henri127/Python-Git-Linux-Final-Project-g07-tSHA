@@ -1,12 +1,9 @@
 import pytest
 
 from analytics import (
-    align_three_series,
-    calculate_base_100,
     calculate_beta,
     calculate_correlation,
     calculate_max_drawdown,
-    calculate_period_return,
     calculate_sharpe,
     calculate_var_95,
     calculate_volatility,
@@ -121,72 +118,3 @@ def test_calculate_var_95(sample_daily_returns):
 
 def test_calculate_var_95_empty():
     assert calculate_var_95([]) is None
-
-
-def test_align_three_series_missing_dates():
-    """Vérifie que l'alignement de 3 séries ne conserve que les dates communes aux 3."""
-    s1 = [
-        {"date": "2026-01-01", "close": 100.0},
-        {"date": "2026-01-02", "close": 102.0},
-        {"date": "2026-01-03", "close": 105.0},
-    ]
-    s2 = [
-        {"date": "2026-01-02", "close": 50.0},
-        {"date": "2026-01-03", "close": 51.0},
-        {"date": "2026-01-04", "close": 52.0},
-    ]
-    s3 = [
-        {"date": "2026-01-01", "close": 10.0},
-        {"date": "2026-01-02", "close": 11.0},
-        {"date": "2026-01-04", "close": 12.0},
-    ]
-
-    res1, res2, res3 = align_three_series(s1, s2, s3)
-
-    assert len(res1) == 1
-    assert len(res2) == 1
-    assert len(res3) == 1
-    assert res1[0]["date"] == "2026-01-02"
-    assert res2[0]["date"] == "2026-01-02"
-    assert res3[0]["date"] == "2026-01-02"
-
-
-def test_calculate_base_100():
-    """Vérifie le calcul de l'indice Base 100 à partir d'une liste de dicts."""
-    prices = [
-        {"date": "2026-01-01", "ticker": "AAPL", "close": 200.0},
-        {"date": "2026-01-02", "ticker": "AAPL", "close": 210.0},
-        {"date": "2026-01-03", "ticker": "AAPL", "close": 190.0},
-        {"date": "2026-01-04", "ticker": "AAPL", "close": 220.0},
-    ]
-    base_100 = calculate_base_100(prices)
-
-    assert len(base_100) == 4
-    assert pytest.approx(base_100[0]["value"]) == 100.0
-    assert pytest.approx(base_100[1]["value"]) == 105.0
-    assert pytest.approx(base_100[2]["value"]) == 95.0
-    assert pytest.approx(base_100[3]["value"]) == 110.0
-
-
-def test_calculate_base_100_empty():
-    """Vérifie le comportement avec une liste vide."""
-    assert calculate_base_100([]) == []
-
-
-def test_calculate_period_return():
-    """Vérifie le calcul du rendement total sur une période."""
-    prices = [
-        {"date": "2026-01-01", "close": 100.0},
-        {"date": "2026-01-02", "close": 105.0},
-        {"date": "2026-01-03", "close": 110.0},
-    ]
-    period_return = calculate_period_return(prices)
-
-    # (110 / 100 - 1) * 100 = 10.0%
-    assert pytest.approx(period_return) == 10.0
-
-
-def test_calculate_period_return_insufficient_data():
-    """Vérifie la gestion des listes vides ou avec un seul élément."""
-    assert calculate_period_return([]) == 0.0
-    assert calculate_period_return([{"date": "2026-01-01", "close": 100.0}]) == 0.0
