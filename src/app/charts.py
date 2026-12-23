@@ -1,5 +1,3 @@
-"""Graphiques Plotly et tableau de métriques pour le dashboard MarketPulse."""
-
 import plotly.graph_objects as go
 from dash import html
 from plotly.subplots import make_subplots
@@ -16,7 +14,6 @@ def _color(ticker: str) -> str:
 
 
 def _rgba(hex_color: str, alpha: float) -> str:
-    """Convertit #rrggbb en rgba(r, g, b, alpha) pour les zones remplies."""
     value = hex_color.lstrip("#")
     r, g, b = (int(value[i : i + 2], 16) for i in (0, 2, 4))
     return f"rgba({r}, {g}, {b}, {alpha})"
@@ -40,7 +37,6 @@ def _layout(fig: go.Figure, title: str, y_title: str) -> go.Figure:
 
 
 def combined_base100_figure(closes, names: dict[str, str]) -> go.Figure:
-    """Les séries ensemble, ramenées à 100 pour comparer leur évolution relative."""
     normalized = base_100(closes)
     fig = go.Figure()
     for ticker in closes.columns:
@@ -57,7 +53,6 @@ def combined_base100_figure(closes, names: dict[str, str]) -> go.Figure:
 
 
 def separate_prices_figure(closes, names: dict[str, str]) -> go.Figure:
-    """Une sous-figure par série, avec la même échelle de temps."""
     tickers = list(closes.columns)
     fig = make_subplots(
         rows=len(tickers),
@@ -91,7 +86,6 @@ def separate_prices_figure(closes, names: dict[str, str]) -> go.Figure:
 
 
 def returns_figure(closes, names: dict[str, str], tickers: list[str]) -> go.Figure:
-    """Rendements quotidiens en %, pour les tickers demandés."""
     rets = daily_returns(closes[tickers]) * 100
     fig = go.Figure()
     for ticker in tickers:
@@ -109,7 +103,6 @@ def returns_figure(closes, names: dict[str, str], tickers: list[str]) -> go.Figu
 
 
 def drawdown_figure(closes, names: dict[str, str], tickers: list[str]) -> go.Figure:
-    """Drawdown depuis le plus haut précédent, en %."""
     fig = go.Figure()
     for ticker in tickers:
         dd = drawdown_series(closes[ticker]) * 100
@@ -132,7 +125,6 @@ def _fmt_pct(value: float, signed: bool = True) -> str:
 
 
 def kpi_cards(metrics_by_name: dict[str, dict]) -> html.Div:
-    """Une rangée de cartes KPI par série : rendement, volatilité, drawdown, Sharpe."""
     groups = []
     for name, m in metrics_by_name.items():
         total = m["total_return"]
@@ -181,7 +173,6 @@ def kpi_cards(metrics_by_name: dict[str, dict]) -> html.Div:
 
 
 def metrics_table(metrics_by_name: dict[str, dict]) -> html.Table:
-    """Tableau comparatif des indicateurs, une colonne par série."""
     rows = [
         ("Observations", lambda m: str(m["observations"])),
         ("Période", lambda m: f"{m['first_date']:%d/%m/%Y} → {m['last_date']:%d/%m/%Y}"),
