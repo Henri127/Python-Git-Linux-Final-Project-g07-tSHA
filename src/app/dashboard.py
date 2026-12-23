@@ -2,6 +2,9 @@ import json
 from pathlib import Path
 
 import pandas as pd
+from dash import Dash, Input, Output, dcc, html
+
+from src.analytics import summary_metrics
 from src.app.charts import (
     combined_base100_figure,
     drawdown_figure,
@@ -10,9 +13,6 @@ from src.app.charts import (
     returns_figure,
     separate_prices_figure,
 )
-from dash import Dash, Input, Output, dcc, html
-
-from src.analytics import summary_metrics
 from src.providers.yahoo_provider import YAHOO_SYMBOLS, fetch_yahoo_prices
 
 DATA_DIR = Path("data/sample")
