@@ -3,7 +3,7 @@ import math
 from pathlib import Path
 
 import plotly.graph_objects as go
-from dash import Dash, Input, Output, dcc, html
+from dash import Dash, dcc, html
 
 from src.analytics import (
     align_three_series,
@@ -67,7 +67,7 @@ def fmt(value):
 
 def build_content():
     if LOAD_ERRORS:
-        return error_box(), html.Div(), {}
+        return error_box(), html.Div(), []
 
     # Séries alignées sur les dates communes aux trois tickers.
     aligned_1, aligned_2, aligned_bench = align_three_series(ROWS[T1], ROWS[T2], ROWS[BENCH])
@@ -116,67 +116,59 @@ def build_content():
     def figure(title, y_title, traces, kind="line"):
         fig = go.Figure()
         for ticker, xs, ys in traces:
-            color = COLORS.get(ticker, "#7f8c8d")
             if kind == "bar":
-                trace = go.Bar(x=xs, y=ys, name=NAMES[ticker], marker_color=color)
+                fig.add_trace(go.Bar(x=xs, y=ys, name=NAMES[ticker], marker_color=COLORS[ticker]))
             else:
-                trace = go.Scatter(x=xs, y=ys, name=NAMES[ticker], line={"color": color})
-            fig.add_trace(trace)
+                fig.add_trace(
+                    go.Scatter(x=xs, y=ys, name=NAMES[ticker], line={"color": COLORS[ticker]})
+                )
         fig.update_layout(title=title, yaxis_title=y_title, template="plotly_white")
         return fig
 
-    figs = {
-        "base100": figure(
-            "Performance relative (base 100)",
-            "Base 100",
-            [(t, [r["date"] for r in base[t]], [r["value"] for r in base[t]]) for t in tickers],
+    graphs = [
+        dcc.Graph(
+            figure=figure(
+                "Performance relative (base 100)",
+                "Base 100",
+                [(t, [r["date"] for r in base[t]], [r["value"] for r in base[t]]) for t in tickers],
+            )
         ),
-        "daily": figure(
-            "Rendements quotidiens",
-            "Rendement (%)",
-            [
-                (t, [r["date"] for r in daily[t]], [r["return"] * 100 for r in daily[t]])
-                for t in tickers
-            ],
-            kind="bar",
+        dcc.Graph(
+            figure=figure(
+                "Rendements quotidiens",
+                "Rendement (%)",
+                [
+                    (
+                        t,
+                        [r["date"] for r in daily[t]],
+                        [r["return"] * 100 for r in daily[t]],
+                    )
+                    for t in tickers
+                ],
+                kind="bar",
+            )
         ),
-    }
+    ]
     return (
         error_box() if LOAD_ERRORS else html.Div(),
         html.Div(table, className="panel"),
-        figs,
+        graphs,
     )
 
 
 app = Dash(__name__)
 app.title = "MarketPulse"
 
-_errors, _metrics, FIGS = build_content()
+_errors, _metrics, _graphs = build_content()
 app.layout = html.Div(
     [
         html.H1("MarketPulse : performance vs CAC 40"),
         html.P("Période : 1 an · fréquence quotidienne · source : Yahoo Finance"),
         _errors,
         _metrics,
-        dcc.Dropdown(
-            id="metric-selector",
-            options=[
-                {"label": "Performance relative (Base 100)", "value": "base100"},
-                {"label": "Rendements quotidiens (%)", "value": "daily"},
-            ],
-            value="base100",
-            clearable=False,
-        ),
-        dcc.Graph(id="main-graph", figure=FIGS.get("base100", go.Figure())),
+        *_graphs,
     ]
 )
-
-
-@app.callback(Output("main-graph", "figure"), Input("metric-selector", "value"))
-def update_graph(metric):
-    # Si le chargement a échoué, FIGS est vide : on renvoie un graphique vide.
-    return FIGS.get(metric, go.Figure())
-
 
 if __name__ == "__main__":
     app.run(debug=False)
