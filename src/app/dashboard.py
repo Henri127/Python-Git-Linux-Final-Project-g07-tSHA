@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+<<<<<<< HEAD
 import plotly.graph_objects as go
 from analytics import (
     align_three_series,
@@ -19,6 +20,20 @@ from analytics import (
     calculate_win_rate,
 )
 from dash import Dash, dcc, html
+=======
+import pandas as pd
+from charts import (
+    combined_base100_figure,
+    drawdown_figure,
+    kpi_cards,
+    metrics_table,
+    returns_figure,
+    separate_prices_figure,
+)
+from dash import Dash, Input, Output, dcc, html
+
+from analytics import summary_metrics
+>>>>>>> 0a8dbfba45ffb1d6abb0bf1655f53c79ee8d8367
 from providers.yahoo_provider import YAHOO_SYMBOLS, fetch_yahoo_prices
 
 DATA_DIR = Path("data/sample")
@@ -48,7 +63,73 @@ def load_rows(tickers):
     return rows, errors
 
 
+<<<<<<< HEAD
 ROWS, LOAD_ERRORS = load_rows([BENCH, T1, T2])
+=======
+def load_closes(tickers: list[str], period: str = "1y") -> tuple[pd.DataFrame, dict[str, str]]:
+    """Retourne (DataFrame des clôtures par ticker, dict des erreurs par ticker)."""
+    series: dict[str, pd.Series] = {}
+    errors: dict[str, str] = {}
+
+    for ticker in tickers:
+        symbol = YAHOO_SYMBOLS.get(ticker, ticker)
+        try:
+            rows = fetch_yahoo_prices(symbol, ticker, period=period)
+        except ValueError as exc:
+            errors[ticker] = str(exc)
+            continue
+        frame = pd.DataFrame(rows)
+        frame["date"] = pd.to_datetime(frame["date"])
+        series[ticker] = frame.set_index("date")["close"].astype(float).sort_index()
+
+    if not series:
+        return pd.DataFrame(), errors
+
+    # Intersection des dates : toutes les séries sur le même calendrier.
+    closes = pd.DataFrame(series).dropna(how="any")
+    return closes, errors
+
+
+TICKERS, NAMES = load_config()
+CLOSES, LOAD_ERRORS = load_closes(TICKERS, period="1y")
+
+OPTIONS = [{"label": "Toutes ensemble", "value": ALL}]
+OPTIONS += [{"label": f"{NAMES[t]} seul ({t})", "value": t} for t in TICKERS]
+
+app = Dash(__name__)
+app.title = "MarketPulse"
+app.layout = html.Div(
+    [
+        html.Div(
+            [
+                html.H1("MarketPulse : performance vs CAC 40"),
+                html.P("Période : 1 an · fréquence quotidienne · source : Yahoo Finance"),
+            ],
+            className="app-header",
+        ),
+        html.Div(
+            [
+                html.Label("Affichage"),
+                dcc.Dropdown(id="selection", options=OPTIONS, value=ALL, clearable=False),
+            ],
+            className="controls",
+        ),
+        html.Div(id="error-box"),
+        html.Div(id="metrics"),
+        html.Div(dcc.Graph(id="main-graph", config={"displayModeBar": False}), className="panel"),
+        html.Div(
+            dcc.Graph(id="separate-graph", config={"displayModeBar": False}), className="panel"
+        ),
+        html.Div(
+            dcc.Graph(id="returns-graph", config={"displayModeBar": False}), className="panel"
+        ),
+        html.Div(
+            dcc.Graph(id="drawdown-graph", config={"displayModeBar": False}), className="panel"
+        ),
+    ],
+    className="app",
+)
+>>>>>>> 0a8dbfba45ffb1d6abb0bf1655f53c79ee8d8367
 
 
 def error_box():
