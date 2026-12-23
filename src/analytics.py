@@ -1,59 +1,41 @@
-import statistics
-
 import numpy as np
-
+import pandas as pd
 
 def index_by_date(prices):
     return {row["date"]: row for row in prices}
-
-
+ 
+ 
 def align_series(instrument_prices, benchmark_prices):
     instrument_by_date = index_by_date(instrument_prices)
     benchmark_by_date = index_by_date(benchmark_prices)
-
+ 
     common_dates = sorted(set(instrument_by_date) & set(benchmark_by_date))
-
+ 
     aligned_instrument = [instrument_by_date[date] for date in common_dates]
-
+ 
     aligned_benchmark = [benchmark_by_date[date] for date in common_dates]
-
+ 
     return aligned_instrument, aligned_benchmark
-
-
-def align_three_series(instrument_1_prices, instrument_2_prices, benchmark_prices):
-    instrument_1_by_date = index_by_date(instrument_1_prices)
-    instrument_2_by_date = index_by_date(instrument_2_prices)
-    benchmark_by_date = index_by_date(benchmark_prices)
-
-    common_dates = sorted(
-        set(instrument_1_by_date) & set(instrument_2_by_date) & set(benchmark_by_date)
-    )
-
-    aligned_instrument_1 = [instrument_1_by_date[date] for date in common_dates]
-    aligned_instrument_2 = [instrument_2_by_date[date] for date in common_dates]
-    aligned_benchmark = [benchmark_by_date[date] for date in common_dates]
-
-    return aligned_instrument_1, aligned_instrument_2, aligned_benchmark
-
-
+ 
+ 
 def calculate_period_return(prices):
     first_close = float(prices[0]["close"])
     last_close = float(prices[-1]["close"])
-
+ 
     return (last_close / first_close - 1) * 100
-
-
+ 
+ 
 def calculate_relative_performance(
     instrument_return,
     benchmark_return,
 ):
     return instrument_return - benchmark_return
-
-
+ 
+ 
 def calculate_base_100(prices):
     first_close = float(prices[0]["close"])
     result = []
-
+ 
     for row in prices:
         result.append(
             {
@@ -62,145 +44,69 @@ def calculate_base_100(prices):
                 "value": float(row["close"]) / first_close * 100,
             }
         )
-
+ 
     return result
+def calculate_spread_pp(instrument_prices, benchmark_prices):
+    instrument_return = calculate_period_return(instrument_prices)
+    benchmark_return = calculate_period_return(benchmark_prices)
+    return calculate_relative_performance(instrument_return, benchmark_return)
 
 
-def calculate_daily_returns(prices):
-    returns = []
-    for i in range(1, len(prices)):
-        previous_close = float(prices[i - 1]["close"])
-        current_close = float(prices[i]["close"])
+def calculate_daily_spread_pp(instrument_returns, benchmark_returns):
+    if len(instrument_returns) != len(benchmark_returns):
+        raise ValueError("Return series must have the same length; align them first.")
 
-        daily_return = current_close / previous_close - 1
+    spread_series = []
+    for instrument_row, benchmark_row in zip(instrument_returns, benchmark_returns):
 
-        returns.append(
+        spread_series.append(
             {
-                "date": prices[i]["date"],
-                "ticker": prices[i]["ticker"],
-                "return": daily_return,
+                "date": instrument_row["date"],
+                "ticker": instrument_row["ticker"],
+                "spread_pp": (float(instrument_row["return"]) - float(benchmark_row["return"])) * 100,
+            }
+        )
+    return spread_series
+
+
+def build_metrics_rows(
+    instruments_prices,
+    benchmark_prices,
+    benchmark_label,
+    risk_free_rate,
+):
+    bench_daily = calculate_daily_returns(benchmark_prices)
+    rows = []
+
+    for ticker, prices in instruments_prices.items():
+        if len(instruments_prices) < 2:
+            continue
+
+        inst_daily = calculate_daily_returns(instruments_prices)
+        aligned_bench_daily = calculate_daily_returns(benchmark_prices)
+
+        total_return_pct = calculate_period_return(instruments_prices)
+        bench_return_pct = calculate_period_return(benchmark_prices)
+        spread_pp = calculate_relative_performance(total_return_pct, bench_return_pct)
+
+        best_day, worst_day = calculate_best_worst_daily_return(inst_daily)
+
+        rows.append(
+            {
+                "ticker": ticker,
+                "total_return_pct": round(total_return_pct, 2),
+                f"spread_vs_{benchmark_label.lower().replace(' ', '_')}_pp": round(spread_pp, 2),
+                "volatility_pct": round(calculate_volatility(inst_daily), 2),
+                "max_drawdown_pct": round(calculate_max_drawdown(instruments_prices), 2),
+                "best_day_pct": round(best_day["return"] * 100, 2) if best_day else None,
+                "worst_day_pct": round(worst_day["return"] * 100, 2) if worst_day else None,
+                "sharpe": round(calculate_sharpe(inst_daily, risk_free_rate), 2)
+                if calculate_sharpe(inst_daily, risk_free_rate) is not None
+                else None,
+                "win_rate_pct": round(calculate_win_rate(inst_daily, aligned_bench_daily), 2)
+                if calculate_win_rate(inst_daily, aligned_bench_daily) is not None
+                else None,
             }
         )
 
-    return returns
-
-
-def calculate_best_worst_daily_return(returns):
-    if not returns:
-        return None, None
-
-    best_return = returns[0]["return"]
-    worst_return = returns[0]["return"]
-
-    for row in returns:
-        if row["return"] > best_return:
-            best_return = row
-        if row["return"] < worst_return:
-            worst_return = row
-
-    return best_return, worst_return
-
-
-def calculate_max_drawdown(prices):
-    if not prices:
-        return 0.0
-
-    peak = float(prices[0]["close"])
-    max_drawdown = 0.0
-
-    for row in prices:
-        close = float(row["close"])
-        if close > peak:
-            peak = close
-
-        drawdown = close / peak - 1
-
-        if drawdown < max_drawdown:
-            max_drawdown = drawdown
-    return max_drawdown * 100
-
-
-def calculate_volatility(daily_returns):
-    if len(daily_returns) < 2:
-        return 0.0
-
-    returns = []
-    for row in daily_returns:
-        returns.append(row["return"])
-    daily_vol = statistics.stdev(returns)
-
-    annualized_vol = daily_vol * np.sqrt(252)
-
-    return annualized_vol * 100
-
-
-def calculate_sharpe(daily_returns, risk_free_rate=0.02):
-    if len(daily_returns) < 2:
-        return None
-
-    returns = []
-    for row in daily_returns:
-        returns.append(row["return"])
-
-    daily_risk_free_rate = (1 + risk_free_rate) ** (1 / 252) - 1
-
-    excess_returns = []
-    for daily_return in returns:
-        excess_returns.append(daily_return - daily_risk_free_rate)
-
-    average_excess_return = statistics.mean(excess_returns)
-    daily_volatility = statistics.stdev(returns)
-
-    if daily_volatility == 0:
-        return None
-
-    sharpe = (average_excess_return / daily_volatility) * np.sqrt(252)
-
-    return sharpe * 100
-
-
-def calculate_covariance(returns_1, returns_2):
-    if len(returns_1) != len(returns_2) or len(returns_1) < 2:
-        return None
-    return_1 = [row["return"] for row in returns_1]
-    return_2 = [row["return"] for row in returns_2]
-    return np.corrcoef(return_1, return_2)[0, 1]
-
-
-def calculate_beta(instrument_returns, benchmark_returns):
-    if len(instrument_returns) != len(benchmark_returns) or len(instrument_returns) < 2:
-        return None
-
-    instrument_values = [row["return"] for row in instrument_returns]
-    benchmark_values = [row["return"] for row in benchmark_returns]
-
-    benchmark_variance = np.var(benchmark_values, ddof=1)
-
-    if benchmark_variance == 0:
-        return None
-
-    covariance = np.cov(instrument_values, benchmark_values)[0, 1]
-
-    return covariance / benchmark_variance
-
-
-def calculate_win_rate(instrument_returns, benchmark_returns):
-    if len(instrument_returns) != len(benchmark_returns) or not instrument_returns:
-        return None
-
-    winning_days = 0
-
-    for i in range(len(instrument_returns)):
-        if instrument_returns[i]["return"] > benchmark_returns[i]["return"]:
-            winning_days += 1
-
-    return winning_days / len(instrument_returns) * 100
-
-
-def calculate_var_95(daily_returns):
-    if not daily_returns:
-        return None
-
-    returns = [row["return"] for row in daily_returns]
-
-    return np.percentile(returns, 5) * 100
+    return rows

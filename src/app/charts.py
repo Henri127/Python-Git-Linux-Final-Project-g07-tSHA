@@ -4,7 +4,7 @@ import plotly.graph_objects as go
 from dash import html
 from plotly.subplots import make_subplots
 
-from metrics import base_100, daily_returns, drawdown_series
+from analytics import base_100, daily_returns, drawdown_series
 
 COLORS = {"^FCHI": "#1f4e79", "MC.PA": "#e74c3c", "TTE.PA": "#16a085"}
 DEFAULT_COLOR = "#7f8c8d"
