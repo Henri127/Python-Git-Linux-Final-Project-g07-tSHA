@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 
 import plotly.graph_objects as go
+from dash import Dash, dcc, html
+
 from analytics import (
     align_three_series,
     calculate_base_100,
@@ -18,7 +20,6 @@ from analytics import (
     calculate_volatility,
     calculate_win_rate,
 )
-from dash import Dash, dcc, html
 from providers.yahoo_provider import YAHOO_SYMBOLS, fetch_yahoo_prices
 
 DATA_DIR = Path("data/sample")
@@ -52,9 +53,7 @@ ROWS, LOAD_ERRORS = load_rows([BENCH, T1, T2])
 
 
 def error_box():
-    lines = [
-        f"Données indisponibles pour {t} : {msg}" for t, msg in LOAD_ERRORS.items()
-    ]
+    lines = [f"Données indisponibles pour {t} : {msg}" for t, msg in LOAD_ERRORS.items()]
     return html.Div([html.P(line) for line in lines], className="error")
 
 
@@ -69,9 +68,7 @@ def build_content():
         return error_box(), html.Div(), []
 
     # Séries alignées sur les dates communes aux trois tickers.
-    aligned_1, aligned_2, aligned_bench = align_three_series(
-        ROWS[T1], ROWS[T2], ROWS[BENCH]
-    )
+    aligned_1, aligned_2, aligned_bench = align_three_series(ROWS[T1], ROWS[T2], ROWS[BENCH])
     series = {T1: aligned_1, T2: aligned_2, BENCH: aligned_bench}
 
     base = {t: calculate_base_100(s) for t, s in series.items()}
@@ -83,9 +80,7 @@ def build_content():
         (
             "Écart vs CAC 40 (pp)",
             lambda t: (
-                "—"
-                if t == BENCH
-                else fmt(calculate_relative_performance(ret[t], ret[BENCH]))
+                "—" if t == BENCH else fmt(calculate_relative_performance(ret[t], ret[BENCH]))
             ),
         ),
         ("Volatilité annualisée (%)", lambda t: fmt(calculate_volatility(daily[t]))),
@@ -105,9 +100,7 @@ def build_content():
     tickers = [T1, T2, BENCH]
     table = html.Table(
         [
-            html.Thead(
-                html.Tr([html.Th("Indicateur")] + [html.Th(NAMES[t]) for t in tickers])
-            ),
+            html.Thead(html.Tr([html.Th("Indicateur")] + [html.Th(NAMES[t]) for t in tickers])),
             html.Tbody(
                 [
                     html.Tr([html.Td(label)] + [html.Td(f(t)) for t in tickers])
@@ -122,14 +115,10 @@ def build_content():
         fig = go.Figure()
         for ticker, xs, ys in traces:
             if kind == "bar":
-                fig.add_trace(
-                    go.Bar(x=xs, y=ys, name=NAMES[ticker], marker_color=COLORS[ticker])
-                )
+                fig.add_trace(go.Bar(x=xs, y=ys, name=NAMES[ticker], marker_color=COLORS[ticker]))
             else:
                 fig.add_trace(
-                    go.Scatter(
-                        x=xs, y=ys, name=NAMES[ticker], line={"color": COLORS[ticker]}
-                    )
+                    go.Scatter(x=xs, y=ys, name=NAMES[ticker], line={"color": COLORS[ticker]})
                 )
         fig.update_layout(title=title, yaxis_title=y_title, template="plotly_white")
         return fig
@@ -139,10 +128,7 @@ def build_content():
             figure=figure(
                 "Performance relative (base 100)",
                 "Base 100",
-                [
-                    (t, [r["date"] for r in base[t]], [r["value"] for r in base[t]])
-                    for t in tickers
-                ],
+                [(t, [r["date"] for r in base[t]], [r["value"] for r in base[t]]) for t in tickers],
             )
         ),
         dcc.Graph(
