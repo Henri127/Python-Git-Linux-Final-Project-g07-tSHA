@@ -12,8 +12,8 @@
 | :--- | :--- |
 | **Group & Team** | Group `g07` — Team `tSHA` |
 | **GitHub Repository** | `Python-Git-Linux-Final-Project-g07-tSHA` |
-| **Team Referent** | `[Referent Name]` |
-| **Instructor** | `[Instructor Name]` |
+| **Team Referent** | `Henri` |
+| **Instructor** | `Lionel` |
 | **Universe Validation Status** | **Validated** by instructor (CAC 40, LVMH, TotalEnergies) |
 | **Validation Date** | `2026-12-21` |
 
@@ -98,13 +98,13 @@ All metrics are computed on the **3 aligned series** (`MC.PA`, `TTE.PA`, `^FCHI`
 
 | Issue | Milestone | Task Description | Acceptance Criteria | Assignee | Reviewer |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `#1` | M0 | Write `docs/PROJECT_SCOPE.md` & validate universe | Scope doc merged via PR; CAC 40, LVMH, TTE validated | `@[handle1]` | `@[handle2]` |
-| `#2` | M1 | Initialize repo structure, `README.md`, `requirements.txt`, `.gitignore` | Clean clone installs dependencies; folder layout matches spec | `@[handle4]` | `@[handle1]` |
-| `#3` | M2 | Implement 3-series Yahoo Finance provider & offline fixtures (`src/data/`) | Fetches & normalizes `^FCHI`, `MC.PA`, `TTE.PA` (1Y daily); offline sample ready | `@[handle1]` | `@[handle3]` |
-| `#4` | M2 | Upgrade analytics for 3-series alignment, Base-100, returns & spreads (`src/analytics/`) | Provider-neutral functions; aligns 3 series on common dates | `@[handle2]` | `@[handle4]` |
-| `#5` | M3 | Build 3-series Dash dashboard with KPIs, interactive control & error states (`src/app/`) | Plots 3 curves, shows KPIs + spreads, handles missing data cleanly | `@[handle3]` | `@[handle2]` |
-| `#6` | M4 | Write deterministic unit tests (`tests/`) & GitHub Actions CI/CD (`.github/workflows/`) | `ruff check .`, `ruff format --check .`, `pytest -q` pass on local fixtures; SemVer release workflow | `@[handle2]` | `@[handle1]` |
-| `#7` | M4/M5 | Final README verification, clean-clone test & defense evidence | Fresh clone runs with zero secrets; all members ready for defense | `@[handle4]` | `@[handle3]` |
+| `#1` | M0 | Write `docs/PROJECT_SCOPE.md` & validate universe | Scope doc merged via PR; CAC 40, LVMH, TTE validated | `Henri` | `no one, the reviewer system appeared later` |
+| `#2` | M1 | Initialize repo structure, `README.md`, `requirements.txt`, `.gitignore` | Clean clone installs dependencies; folder layout matches spec | `Henri` | `no one, the reviewer system appeared later` |
+| `#3` | M2 | Implement 3-series Yahoo Finance provider & offline fixtures (`src/data/`) | Fetches & normalizes `^FCHI`, `MC.PA`, `TTE.PA` (1Y daily); offline sample ready | `Adrien` | `Henri` |
+| `#4` | M2 | Upgrade analytics for 3-series alignment, Base-100, returns & spreads (`src/analytics/`) | Provider-neutral functions; aligns 3 series on common dates | `Henri ` | `Sharujan and Adrien` |
+| `#5` | M3 | Build 3-series Dash dashboard with KPIs, interactive control & error states (`src/app/`) | Plots 3 curves, shows KPIs + spreads, handles missing data cleanly | `Sharujan` | `Adrien and Henri` |
+| `#6` | M4 | Write deterministic unit tests (`tests/`) & GitHub Actions CI/CD (`.github/workflows/`) | `ruff check .`, `ruff format --check .`, `pytest -q` pass on local fixtures; SemVer release workflow | `Adrien` | `Henri` |
+| `#7` | M4/M5 | Final README verification, clean-clone test & defense evidence | Fresh clone runs with zero secrets; all members ready for defense | `All` | `All` |
 
 ---
 
