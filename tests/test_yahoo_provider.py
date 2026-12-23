@@ -56,3 +56,49 @@ def test_fetch_yahoo_prices_empty_raises_error(mock_ticker):
 
     with pytest.raises(ValueError, match="No Yahoo Finance data returned for UNKNOWN"):
         fetch_yahoo_prices(symbol="UNKNOWN", canonical_ticker="UNKNOWN")
+
+
+@patch("providers.yahoo_provider.yf.Ticker")
+def test_fetch_yahoo_prices_invalid_period_raises_error(mock_ticker):
+    with pytest.raises(ValueError, match="Unsupported period"):
+        fetch_yahoo_prices(
+            symbol="MC.PA",
+            canonical_ticker="LVMH",
+            period="invalid",
+        )
+
+    mock_ticker.assert_not_called()
+
+
+@patch("providers.yahoo_provider.yf.Ticker")
+def test_fetch_yahoo_prices_custom_end_date_and_dynamic_period(mock_ticker):
+    mock_data = pd.DataFrame(
+        {
+            "Open": [100.0],
+            "High": [105.0],
+            "Low": [99.0],
+            "Close": [104.0],
+            "Volume": [1000],
+        },
+        index=pd.date_range("2025-07-01", periods=1, freq="D"),
+    )
+
+    mock_instance = MagicMock()
+    mock_instance.history.return_value = mock_data
+    mock_ticker.return_value = mock_instance
+
+    results = fetch_yahoo_prices(
+        symbol="MC.PA",
+        canonical_ticker="LVMH",
+        end_date="2026-01-01",
+        period="6mo",
+        interval="1d",
+    )
+
+    assert len(results) == 1
+    mock_instance.history.assert_called_once_with(
+        start="2025-07-01",
+        end="2026-01-01",
+        interval="1d",
+        auto_adjust=False,
+    )

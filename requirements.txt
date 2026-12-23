@@ -8,3 +8,4 @@ dash
 plotly
 pytest
 ruff
+

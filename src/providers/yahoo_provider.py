@@ -8,15 +8,37 @@ YAHOO_SYMBOLS = {
     "TOTAL": "TTE.PA",
 }
 
+PERIOD_OFFSETS = {
+    "1d": pd.DateOffset(days=1),
+    "5d": pd.DateOffset(days=5),
+    "1mo": pd.DateOffset(months=1),
+    "3mo": pd.DateOffset(months=3),
+    "6mo": pd.DateOffset(months=6),
+    "1y": pd.DateOffset(years=1),
+    "2y": pd.DateOffset(years=2),
+    "5y": pd.DateOffset(years=5),
+}
+
 
 def fetch_yahoo_prices(
     symbol,
     canonical_ticker,
+    end_date=None,
     period="1y",
     interval="1d",
 ):
+    if period not in PERIOD_OFFSETS:
+        raise ValueError(f"Unsupported period: {period}")
+
+    if end_date is None:
+        end_date = pd.Timestamp.today().normalize()
+
+    end = pd.to_datetime(end_date)
+    start = end - PERIOD_OFFSETS[period]
+
     history = yf.Ticker(symbol).history(
-        period=period,
+        start=start.strftime("%Y-%m-%d"),
+        end=end.strftime("%Y-%m-%d"),
         interval=interval,
         auto_adjust=False,
     )
