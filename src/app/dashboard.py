@@ -1,10 +1,8 @@
-"""Dashboard MarketPulse : une série seule (3 choix) ou toutes ensemble (1 choix)."""
-
 import json
 from pathlib import Path
 
 import pandas as pd
-from charts import (
+from src.app.charts import (
     combined_base100_figure,
     drawdown_figure,
     kpi_cards,
@@ -14,8 +12,8 @@ from charts import (
 )
 from dash import Dash, Input, Output, dcc, html
 
-from analytics import summary_metrics
-from providers.yahoo_provider import YAHOO_SYMBOLS, fetch_yahoo_prices
+from src.analytics import summary_metrics
+from src.providers.yahoo_provider import YAHOO_SYMBOLS, fetch_yahoo_prices
 
 DATA_DIR = Path("data/sample")
 ALL = "ALL"
@@ -33,7 +31,6 @@ def load_config():
 
 
 def load_closes(tickers: list[str], period: str = "1y") -> tuple[pd.DataFrame, dict[str, str]]:
-    """Retourne (DataFrame des clôtures par ticker, dict des erreurs par ticker)."""
     series: dict[str, pd.Series] = {}
     errors: dict[str, str] = {}
 
