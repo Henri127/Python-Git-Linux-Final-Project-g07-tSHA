@@ -5,6 +5,7 @@ Chaque série qui échoue est signalée, les autres restent utilisables.
 """
 
 import pandas as pd
+
 from providers.yahoo_provider import YAHOO_SYMBOLS, fetch_yahoo_prices
 
 
