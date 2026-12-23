@@ -9,7 +9,7 @@ from src.analytics import (
     align_three_series,
     calculate_base_100,
     calculate_beta,
-    calculate_covariance,
+    calculate_correlation,
     calculate_daily_returns,
     calculate_max_drawdown,
     calculate_period_return,
@@ -92,7 +92,7 @@ def build_content():
         ("Bêta vs CAC 40", lambda t: fmt(calculate_beta(daily[t], daily[BENCH]))),
         (
             "Corrélation vs CAC 40",
-            lambda t: fmt(calculate_covariance(daily[t], daily[BENCH])),
+            lambda t: fmt(calculate_correlation(daily[t], daily[BENCH])),
         ),
         (
             "Jours au-dessus du CAC 40 (%)",
