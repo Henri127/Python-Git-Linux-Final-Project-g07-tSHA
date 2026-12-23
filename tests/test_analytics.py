@@ -2,11 +2,12 @@ import pytest
 
 from analytics import (
     calculate_beta,
+    calculate_correlation,
     calculate_max_drawdown,
     calculate_sharpe,
     calculate_var_95,
     calculate_volatility,
-    calculate_win_rate, calculate_correlation,
+    calculate_win_rate,
 )
 
 
@@ -28,6 +29,7 @@ def sample_benchmark_daily_returns():
         {"date": "2026-01-04", "ticker": "^FCHI", "return": 0.015},
         {"date": "2026-01-05", "ticker": "^FCHI", "return": 0.00},
     ]
+
 
 # --- Tests calculate_max_drawdown ---
 def test_calculate_max_drawdown():
