@@ -37,6 +37,8 @@ def align_three_series(instrument_1_prices, instrument_2_prices, benchmark_price
 
 
 def calculate_period_return(prices):
+    if not prices or len(prices) < 2:
+        return 0.0
     first_close = float(prices[0]["close"])
     last_close = float(prices[-1]["close"])
 
@@ -51,6 +53,8 @@ def calculate_relative_performance(
 
 
 def calculate_base_100(prices):
+    if not prices:
+        return []
     first_close = float(prices[0]["close"])
     result = []
 
