@@ -4,10 +4,7 @@ import json
 from pathlib import Path
 
 import pandas as pd
-from dash import Dash, Input, Output, dcc, html
-
-from src.analytics import summary_metrics
-from src.app.charts import (
+from charts import (
     combined_base100_figure,
     drawdown_figure,
     kpi_cards,
@@ -15,7 +12,10 @@ from src.app.charts import (
     returns_figure,
     separate_prices_figure,
 )
-from src.providers.yahoo_provider import YAHOO_SYMBOLS, fetch_yahoo_prices
+from dash import Dash, Input, Output, dcc, html
+
+from analytics import summary_metrics
+from providers.yahoo_provider import YAHOO_SYMBOLS, fetch_yahoo_prices
 
 DATA_DIR = Path("data/sample")
 ALL = "ALL"
@@ -60,7 +60,6 @@ TICKERS, NAMES = load_config()
 CLOSES, LOAD_ERRORS = load_closes(TICKERS, period="1y")
 
 OPTIONS = [{"label": "Toutes ensemble", "value": ALL}]
-OPTIONS += [{"label": f"{NAMES[t]} seul ({t})", "value": t} for t in TICKERS]
 
 app = Dash(__name__)
 app.title = "MarketPulse"
