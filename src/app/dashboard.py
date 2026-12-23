@@ -1,12 +1,13 @@
 """Dashboard MarketPulse : uniquement les fonctions de analytics.py (aucune fonction ajoutée)."""
 
 import json
+import math
 from pathlib import Path
 
 import plotly.graph_objects as go
 from dash import Dash, dcc, html
 
-from analytics import (
+from src.analytics import (
     align_three_series,
     calculate_base_100,
     calculate_beta,
@@ -20,7 +21,7 @@ from analytics import (
     calculate_volatility,
     calculate_win_rate,
 )
-from providers.yahoo_provider import YAHOO_SYMBOLS, fetch_yahoo_prices
+from src.providers.yahoo_provider import YAHOO_SYMBOLS, fetch_yahoo_prices
 
 DATA_DIR = Path("data/sample")
 COLORS = {"^FCHI": "#1f4e79", "MC.PA": "#e74c3c", "TTE.PA": "#16a085"}
@@ -41,11 +42,14 @@ def load_rows(tickers):
     rows, errors = {}, {}
     for ticker in tickers:
         try:
-            rows[ticker] = fetch_yahoo_prices(
-                YAHOO_SYMBOLS.get(ticker, ticker), ticker, period="1y"
-            )
+            prices = fetch_yahoo_prices(YAHOO_SYMBOLS.get(ticker, ticker), ticker, period="1y")
         except ValueError as exc:
             errors[ticker] = str(exc)
+        else:
+            # On retire les jours sans cours valide (NaN, zéro ou négatif).
+            rows[ticker] = [
+                r for r in prices if math.isfinite(float(r["close"])) and float(r["close"]) > 0
+            ]
     return rows, errors
 
 
