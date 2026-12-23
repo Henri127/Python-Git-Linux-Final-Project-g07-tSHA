@@ -1,4 +1,5 @@
 import pytest
+
 from src.analytics import (
     calculate_best_worst_daily_return,
     calculate_beta,
