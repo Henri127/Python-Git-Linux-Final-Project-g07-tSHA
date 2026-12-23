@@ -21,10 +21,12 @@
 
 | Member | GitHub Handle | Primary Role(s) |
 | :--- | :--- | :--- |
-| `[Member 1 Name]` | `@[handle1]` | Team Referent / Data Layer (`src/data/`) |
-| `[Member 2 Name]` | `@[handle2]` | Analytics & Unit Tests (`src/analytics/`, `tests/`) |
-| `[Member 3 Name]` | `@[handle3]` | Dash Application & UX (`src/app/`) |
-| `[Member 4 Name]` | `@[handle4]` | CI/CD, Scripts & Documentation (`.github/workflows/`, `scripts/`) |
+| `[Member 1 Name]` | `Henri` | Team Referent |
+| `[Member 1 Name]` | `Adrien` | Data Layer (`src/data/`) |
+| `[Member 2 Name]` | `Henri` | Analytics (`src/analytics/`) |
+| `[Member 2 Name]` | `Adrien` | Unit Tests (`tests/`) |
+| `[Member 3 Name]` | `Sharujan` | Dash Application & UX (`src/app/`) |
+| `[Member 4 Name]` | `All` | CI/CD, Scripts & Documentation (`.github/workflows/`, `scripts/`) |
 
 > **Collaboration Rule:** Every task follows `Issue -> branch -> Pull Request -> peer review -> merge`. The PR assignee (developer) and the PR reviewer must always be two different team members.
 
