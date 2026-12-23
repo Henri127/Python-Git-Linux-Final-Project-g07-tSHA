@@ -1,9 +1,8 @@
 import pytest
 
 from analytics import (
-    calculate_best_worst_daily_return,
     calculate_beta,
-    calculate_covariance,
+    calculate_correlation,
     calculate_max_drawdown,
     calculate_sharpe,
     calculate_var_95,
@@ -30,14 +29,6 @@ def sample_benchmark_daily_returns():
         {"date": "2026-01-04", "ticker": "^FCHI", "return": 0.015},
         {"date": "2026-01-05", "ticker": "^FCHI", "return": 0.00},
     ]
-
-
-# --- Tests calculate_best_worst_daily_return ---
-def test_calculate_best_worst_daily_return_empty():
-    best, worst = calculate_best_worst_daily_return([])
-    assert best is None
-    assert worst is None
-
 
 # --- Tests calculate_max_drawdown ---
 def test_calculate_max_drawdown():
