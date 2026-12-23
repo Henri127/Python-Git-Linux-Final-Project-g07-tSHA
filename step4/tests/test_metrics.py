@@ -59,5 +59,5 @@ def test_annualized_volatility_of_constant_returns_is_zero():
 
 def test_annualized_volatility_scales_with_sqrt_252():
     rets = pd.Series([0.01, -0.01, 0.02, -0.02])
-    expected = rets.std(ddof=1) * (252 ** 0.5)
+    expected = rets.std(ddof=1) * (252**0.5)
     assert annualized_volatility(rets) == pytest.approx(expected)

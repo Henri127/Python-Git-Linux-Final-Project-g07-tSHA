@@ -3,8 +3,6 @@
 import json
 from pathlib import Path
 
-from dash import Dash, Input, Output, dcc, html
-
 from charts import (
     combined_base100_figure,
     drawdown_figure,
@@ -13,6 +11,8 @@ from charts import (
     returns_figure,
     separate_prices_figure,
 )
+from dash import Dash, Input, Output, dcc, html
+
 from data_loader import load_closes
 from metrics import summary_metrics
 
@@ -58,11 +58,15 @@ app.layout = html.Div(
         html.Div(id="error-box"),
         html.Div(id="metrics"),
         html.Div(dcc.Graph(id="main-graph", config={"displayModeBar": False}), className="panel"),
-        html.Div(dcc.Graph(id="separate-graph", config={"displayModeBar": False}),
-                 className="panel"),
-        html.Div(dcc.Graph(id="returns-graph", config={"displayModeBar": False}), className="panel"),
-        html.Div(dcc.Graph(id="drawdown-graph", config={"displayModeBar": False}),
-                 className="panel"),
+        html.Div(
+            dcc.Graph(id="separate-graph", config={"displayModeBar": False}), className="panel"
+        ),
+        html.Div(
+            dcc.Graph(id="returns-graph", config={"displayModeBar": False}), className="panel"
+        ),
+        html.Div(
+            dcc.Graph(id="drawdown-graph", config={"displayModeBar": False}), className="panel"
+        ),
     ],
     className="app",
 )
@@ -88,8 +92,14 @@ def update(selection):
     loaded = list(CLOSES.columns)
     if not loaded or (selection != ALL and selection not in loaded):
         empty = {}
-        return _error_message(), html.P("Aucune donnée à afficher pour ce choix."), \
-            empty, empty, empty, empty
+        return (
+            _error_message(),
+            html.P("Aucune donnée à afficher pour ce choix."),
+            empty,
+            empty,
+            empty,
+            empty,
+        )
 
     chosen = loaded if selection == ALL else [selection]
     closes = CLOSES[chosen]
@@ -102,7 +112,9 @@ def update(selection):
     dd_fig = drawdown_figure(CLOSES, NAMES, chosen)
 
     errors = _error_message() if LOAD_ERRORS else None
-    metrics_block = html.Div([kpi_cards(metrics), html.Div(metrics_table(metrics), className="panel")])
+    metrics_block = html.Div(
+        [kpi_cards(metrics), html.Div(metrics_table(metrics), className="panel")]
+    )
     return errors, metrics_block, main_fig, separate_fig, returns_fig, dd_fig
 
 
