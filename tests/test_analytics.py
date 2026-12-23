@@ -2,12 +2,11 @@ import pytest
 
 from analytics import (
     calculate_beta,
-    calculate_correlation,
     calculate_max_drawdown,
     calculate_sharpe,
     calculate_var_95,
     calculate_volatility,
-    calculate_win_rate,
+    calculate_win_rate, calculate_correlation,
 )
 
 
@@ -70,14 +69,14 @@ def test_calculate_sharpe_insufficient_data():
 
 # --- Tests calculate_covariance / correlation ---
 def test_calculate_covariance(sample_daily_returns, sample_benchmark_daily_returns):
-    corr = calculate_covariance(sample_daily_returns, sample_benchmark_daily_returns)
+    corr = calculate_correlation(sample_daily_returns, sample_benchmark_daily_returns)
     assert corr is not None
     assert -1.0 <= corr <= 1.0
 
 
 def test_calculate_covariance_length_mismatch(sample_daily_returns):
     short_bench = [{"date": "2026-01-02", "return": 0.01}]
-    assert calculate_covariance(sample_daily_returns, short_bench) is None
+    assert calculate_correlation(sample_daily_returns, short_bench) is None
 
 
 # --- Tests calculate_beta ---
