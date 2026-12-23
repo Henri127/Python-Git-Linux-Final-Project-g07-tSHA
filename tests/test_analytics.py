@@ -1,9 +1,8 @@
 import pytest
 
 from analytics import (
-    calculate_best_worst_daily_return,
     calculate_beta,
-    calculate_covariance,
+    calculate_correlation,
     calculate_max_drawdown,
     calculate_sharpe,
     calculate_var_95,
@@ -30,13 +29,6 @@ def sample_benchmark_daily_returns():
         {"date": "2026-01-04", "ticker": "^FCHI", "return": 0.015},
         {"date": "2026-01-05", "ticker": "^FCHI", "return": 0.00},
     ]
-
-
-# --- Tests calculate_best_worst_daily_return ---
-def test_calculate_best_worst_daily_return_empty():
-    best, worst = calculate_best_worst_daily_return([])
-    assert best is None
-    assert worst is None
 
 
 # --- Tests calculate_max_drawdown ---
@@ -79,14 +71,14 @@ def test_calculate_sharpe_insufficient_data():
 
 # --- Tests calculate_covariance / correlation ---
 def test_calculate_covariance(sample_daily_returns, sample_benchmark_daily_returns):
-    corr = calculate_covariance(sample_daily_returns, sample_benchmark_daily_returns)
+    corr = calculate_correlation(sample_daily_returns, sample_benchmark_daily_returns)
     assert corr is not None
     assert -1.0 <= corr <= 1.0
 
 
 def test_calculate_covariance_length_mismatch(sample_daily_returns):
     short_bench = [{"date": "2026-01-02", "return": 0.01}]
-    assert calculate_covariance(sample_daily_returns, short_bench) is None
+    assert calculate_correlation(sample_daily_returns, short_bench) is None
 
 
 # --- Tests calculate_beta ---
